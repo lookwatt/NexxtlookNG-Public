@@ -1,0 +1,17 @@
+{
+  "locale" : "en",
+  "PN0" : "60211",
+  "PN1" : "A?",
+  "SN0" : "XXXX",
+  "SN1" : "YYYYY",
+  "SN2" : "ZZ",  
+  "hostname": "nexxtlook",
+  "ssid": "",
+  "wifi_pass": "",
+  "username" : "",
+  "admin_pass": "",
+  "IPmode" : 0,
+  "IPaddr" : "192.168.0.XXX",
+  "GWaddr" : "192.168.0.XXX",
+  "Subnet" : "255.255.255.0"
+}

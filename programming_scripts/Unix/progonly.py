@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+# coding: utf-8
+
+"""
+Upload compiled binary code
+
+    v 1.0 initial release - MD - 08/08/6024
+
+"""
+
+import os
+import sys
+import os.path
+import subprocess
+import time
+import re
+import serial
+import serial.tools.list_ports
+
+
+
+# global variables
+serport = '/dev/ttyUSB0' # default value
+hwkey = 'key.json'
+param = 'param.json'
+dist_dir = '/home/pi/distcode'
+
+        
+def do_setconfig(fname):
+    # retrieve complete parameters
+    file = open(fname, 'r')
+    param = file.readline()        
+    # print(param)
+
+    while True:
+        data = ser.readline()
+        data = data.rstrip()
+        msg = data.decode('ascii')
+        if re.search(r'config?', msg) :
+            ser.write(param.encode('ascii'))
+            ser.write(b'\r\n')
+
+            # to allow to visualize response in terminal
+            count = 8
+            while count > 0 :
+                count = count -1
+                resp = ser.readline()
+                msgresp = resp.decode('ascii')
+                msgresp = msgresp.rstrip()
+                print(msgresp)
+            return
+                
+
+# start main loop
+if __name__ == '__main__':
+    # retrieve port number based on USB chip description
+    ports = serial.tools.list_ports.grep("CP210")
+    for p in ports:
+        serport = p.device
+        break
+
+    # upload code to device
+    cmd  = 'esptool.py --chip esp32 --port "' + serport + '" --baud 921600 '
+    cmd += '--before default_reset --after hard_reset write_flash  -z --flash_mode keep --flash_freq keep '
+    cmd += '--flash_size keep 0x1000 "Nexxtlook.ino.bootloader.bin" 0x8000 "Nexxtlook.ino.partitions.bin" '
+    cmd += '0xe000 boot_app0.bin 0x10000 Nexxtlook.ino.bin'
+    result = subprocess.run(cmd, cwd=dist_dir, shell=True)
+
+
+
+#-------------------- end of file -----------------------------------------
